@@ -1,0 +1,13 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="256" height="256" fill="#1a1a2e"/>
+  <!-- Log lines -->
+  <rect x="30" y="40" width="196" height="12" rx="2" fill="#00d4ff"/>
+  <rect x="30" y="70" width="160" height="10" rx="2" fill="#00a8d8"/>
+  <rect x="30" y="100" width="180" height="10" rx="2" fill="#0096ba"/>
+  <rect x="30" y="130" width="150" height="10" rx="2" fill="#00798f"/>
+  <rect x="30" y="160" width="170" height="10" rx="2" fill="#006875"/>
+  <rect x="30" y="190" width="140" height="10" rx="2" fill="#004d5a"/>
+  <!-- Highlight accent -->
+  <circle cx="220" cy="40" r="20" fill="#ff6b35" opacity="0.8"/>
+</svg>

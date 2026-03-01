@@ -1,0 +1,31 @@
+# Log Dashboard Configuration
+
+[log_mappings.jsonl]
+# JSONPath patterns for JSONL/JSON logs
+timestamp = "$.timestamp"
+level = "$.level"
+message = "$.msg"
+service = "$.service"
+trace_id = "$.traceId"
+span_id = "$.spanId"
+
+[log_mappings.html]
+# CSS selectors for HTML-based logs
+selectors = {}
+# Example:
+# selectors = { timestamp = "div.timestamp", level = "span.level", message = "div.message" }
+
+[log_mappings.text]
+# Regex pattern for text logs
+# Example patterns:
+# ISO 8601: (?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z?)\s+\[(?P<level>\w+)\]\s+(?P<service>[\w-]+):\s+(?P<message>.*)
+regex = "^(?P<timestamp>\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z?)\\s+\\[(?P<level>\\w+)\\]\\s+(?P<service>[\\w-]+):\\s+(?P<message>.*)$"
+
+[display]
+# Number of events to display per page (virtualized list)
+events_per_page = 100
+show_timestamp = true
+show_service = true
+show_trace_id = true
+# Theme: "light" or "dark"
+theme = "dark"

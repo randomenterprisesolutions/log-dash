@@ -1,0 +1,10 @@
+{"timestamp":"2024-03-01T08:00:02Z","level":"info","msg":"Product Service initialized, gRPC listening on :50052","service":"product-service","hostname":"host-003","version":"1.5.2"}
+{"timestamp":"2024-03-01T08:10:20.300Z","level":"info","msg":"GetProducts request received","service":"product-service","traceId":"trace-002","spanId":"span-008","parentSpanId":"span-007"}
+{"timestamp":"2024-03-01T08:10:20.350Z","level":"debug","msg":"Querying products database","service":"product-service","traceId":"trace-002","spanId":"span-009","parentSpanId":"span-008"}
+{"timestamp":"2024-03-01T08:10:20.500Z","level":"info","msg":"Products retrieved","service":"product-service","traceId":"trace-002","spanId":"span-008","product_count":3,"status":"ok"}
+{"timestamp":"2024-03-01T08:35:25.300Z","level":"info","msg":"GetProducts request received","service":"product-service","traceId":"trace-007","spanId":"span-036","parentSpanId":"span-035"}
+{"timestamp":"2024-03-01T08:35:25.400Z","level":"debug","msg":"Querying products database","service":"product-service","traceId":"trace-007","spanId":"span-037","parentSpanId":"span-036"}
+{"timestamp":"2024-03-01T08:35:25.500Z","level":"info","msg":"Products retrieved","service":"product-service","traceId":"trace-007","spanId":"span-036","product_count":2,"status":"ok"}
+{"timestamp":"2024-03-01T08:45:50.200Z","level":"info","msg":"GetOrder request received for order_id=order-789","service":"product-service","traceId":"trace-009","spanId":"span-052","parentSpanId":"span-051"}
+{"timestamp":"2024-03-01T08:45:50.300Z","level":"debug","msg":"Querying orders database","service":"product-service","traceId":"trace-009","spanId":"span-053","parentSpanId":"span-052"}
+{"timestamp":"2024-03-01T08:45:50.400Z","level":"info","msg":"Order retrieved","service":"product-service","traceId":"trace-009","spanId":"span-052","order_id":"order-789","status":"completed"}

@@ -1,0 +1,68 @@
+{"timestamp":"2024-03-01T08:00:00Z","level":"info","msg":"API Gateway started on port 8080","hostname":"host-001","version":"1.2.3"}
+{"timestamp":"2024-03-01T08:05:10Z","level":"info","msg":"Received HTTP GET request","path":"/api/users/123","method":"GET","traceId":"trace-001","spanId":"span-001","client_ip":"192.168.1.100"}
+{"timestamp":"2024-03-01T08:05:10.100Z","level":"debug","msg":"Calling GetUser RPC","traceId":"trace-001","spanId":"span-002","parentSpanId":"span-001","service_target":"user-service:50051"}
+{"timestamp":"2024-03-01T08:05:10.600Z","level":"info","msg":"Received user data from user-service","traceId":"trace-001","spanId":"span-002","status":"ok","response_time_ms":"0.4"}
+{"timestamp":"2024-03-01T08:05:10.700Z","level":"info","msg":"HTTP 200 OK response sent","traceId":"trace-001","spanId":"span-001","status_code":200,"response_time_ms":"0.6"}
+{"timestamp":"2024-03-01T08:10:20Z","level":"info","msg":"Received HTTP POST request","path":"/api/orders","method":"POST","traceId":"trace-002","spanId":"span-005","client_ip":"192.168.1.101"}
+{"timestamp":"2024-03-01T08:10:20.100Z","level":"debug","msg":"Validating order request","traceId":"trace-002","spanId":"span-006","parentSpanId":"span-005"}
+{"timestamp":"2024-03-01T08:10:20.150Z","level":"info","msg":"Order validation passed","traceId":"trace-002","spanId":"span-006","items_count":3}
+{"timestamp":"2024-03-01T08:10:20.200Z","level":"debug","msg":"Calling GetProducts RPC","traceId":"trace-002","spanId":"span-007","parentSpanId":"span-005","service_target":"product-service:50052"}
+{"timestamp":"2024-03-01T08:10:20.600Z","level":"info","msg":"Received products from product-service","traceId":"trace-002","spanId":"span-007","products":3}
+{"timestamp":"2024-03-01T08:10:20.700Z","level":"debug","msg":"Calculating total price","traceId":"trace-002","spanId":"span-010","parentSpanId":"span-005","subtotal":150.00}
+{"timestamp":"2024-03-01T08:10:20.800Z","level":"info","msg":"Total calculated","traceId":"trace-002","spanId":"span-010","total":165.00,"tax":15.00}
+{"timestamp":"2024-03-01T08:10:20.900Z","level":"debug","msg":"Initiating payment request","traceId":"trace-002","spanId":"span-011","parentSpanId":"span-005","amount":165.00,"currency":"USD"}
+{"timestamp":"2024-03-01T08:10:21.300Z","level":"error","msg":"Payment failed preventing order completion","traceId":"trace-002","spanId":"span-005","error":"Card declined","status_code":402}
+{"timestamp":"2024-03-01T08:10:21.400Z","level":"info","msg":"HTTP 402 Payment Required response sent","traceId":"trace-002","spanId":"span-005","response_time_ms":"1.4"}
+{"timestamp":"2024-03-01T08:15:30Z","level":"info","msg":"Received HTTP GET request","path":"/api/products","method":"GET","traceId":"trace-003","spanId":"span-014","client_ip":"192.168.1.102"}
+{"timestamp":"2024-03-01T08:15:30.100Z","level":"debug","msg":"Cache lookup for products","traceId":"trace-003","spanId":"span-015","parentSpanId":"span-014"}
+{"timestamp":"2024-03-01T08:15:30.150Z","level":"info","msg":"Cache hit, products found","traceId":"trace-003","spanId":"span-015","cache_age_ms":5250}
+{"timestamp":"2024-03-01T08:15:30.250Z","level":"info","msg":"HTTP 200 OK response sent","traceId":"trace-003","spanId":"span-014","product_count":45,"response_time_ms":"0.2"}
+{"timestamp":"2024-03-01T08:20:45Z","level":"info","msg":"Received HTTP POST request","path":"/api/users","method":"POST","traceId":"trace-004","spanId":"span-016","client_ip":"192.168.1.103"}
+{"timestamp":"2024-03-01T08:20:45.100Z","level":"debug","msg":"Validating user creation request","traceId":"trace-004","spanId":"span-017","parentSpanId":"span-016"}
+{"timestamp":"2024-03-01T08:20:45.150Z","level":"info","msg":"User validation passed","traceId":"trace-004","spanId":"span-017","email":"jane_smith@example.com"}
+{"timestamp":"2024-03-01T08:20:45.200Z","level":"debug","msg":"Calling CreateUser RPC","traceId":"trace-004","spanId":"span-018","parentSpanId":"span-016","service_target":"user-service:50051"}
+{"timestamp":"2024-03-01T08:20:45.700Z","level":"info","msg":"Received user creation response","traceId":"trace-004","spanId":"span-018","user_id":"user-456"}
+{"timestamp":"2024-03-01T08:20:45.800Z","level":"debug","msg":"Sending welcome notification","traceId":"trace-004","spanId":"span-022","parentSpanId":"span-016","user_id":"user-456"}
+{"timestamp":"2024-03-01T08:20:46.200Z","level":"info","msg":"HTTP 201 Created response sent","traceId":"trace-004","spanId":"span-016","user_id":"user-456","response_time_ms":"1.2"}
+{"timestamp":"2024-03-01T08:25:55Z","level":"info","msg":"Received HTTP GET request","path":"/api/users/999","method":"GET","traceId":"trace-005","spanId":"span-025","client_ip":"192.168.1.104"}
+{"timestamp":"2024-03-01T08:25:55.100Z","level":"debug","msg":"Calling GetUser RPC","traceId":"trace-005","spanId":"span-026","parentSpanId":"span-025","service_target":"user-service:50051"}
+{"timestamp":"2024-03-01T08:25:55.550Z","level":"warn","msg":"User not found in user-service","traceId":"trace-005","spanId":"span-025","user_id":"999"}
+{"timestamp":"2024-03-01T08:25:55.650Z","level":"info","msg":"HTTP 404 Not Found response sent","traceId":"trace-005","spanId":"span-025","status_code":404,"response_time_ms":"0.55"}
+{"timestamp":"2024-03-01T08:30:10Z","level":"info","msg":"Received HTTP DELETE request","path":"/api/users/123","method":"DELETE","traceId":"trace-006","spanId":"span-029","client_ip":"192.168.1.105"}
+{"timestamp":"2024-03-01T08:30:10.100Z","level":"debug","msg":"Calling DeleteUser RPC","traceId":"trace-006","spanId":"span-030","parentSpanId":"span-029","service_target":"user-service:50051"}
+{"timestamp":"2024-03-01T08:30:10.550Z","level":"error","msg":"Failed to delete user","traceId":"trace-006","spanId":"span-029","error":"Permission denied","status_code":403}
+{"timestamp":"2024-03-01T08:30:10.650Z","level":"info","msg":"HTTP 403 Forbidden response sent","traceId":"trace-006","spanId":"span-029","response_time_ms":"0.65"}
+{"timestamp":"2024-03-01T08:35:25Z","level":"info","msg":"Received HTTP POST request","path":"/api/orders","method":"POST","traceId":"trace-007","spanId":"span-033","client_ip":"192.168.1.106"}
+{"timestamp":"2024-03-01T08:35:25.100Z","level":"debug","msg":"Validating order request","traceId":"trace-007","spanId":"span-034","parentSpanId":"span-033"}
+{"timestamp":"2024-03-01T08:35:25.150Z","level":"info","msg":"Order validation passed","traceId":"trace-007","spanId":"span-034","items_count":2}
+{"timestamp":"2024-03-01T08:35:25.200Z","level":"debug","msg":"Calling GetProducts RPC","traceId":"trace-007","spanId":"span-035","parentSpanId":"span-033","service_target":"product-service:50052"}
+{"timestamp":"2024-03-01T08:35:25.600Z","level":"info","msg":"Received products from product-service","traceId":"trace-007","spanId":"span-035","products":2}
+{"timestamp":"2024-03-01T08:35:25.700Z","level":"debug","msg":"Calculating total price","traceId":"trace-007","spanId":"span-038","parentSpanId":"span-033","subtotal":89.99}
+{"timestamp":"2024-03-01T08:35:25.800Z","level":"info","msg":"Total calculated","traceId":"trace-007","spanId":"span-038","total":98.99,"tax":9.00}
+{"timestamp":"2024-03-01T08:35:25.900Z","level":"debug","msg":"Initiating payment request","traceId":"trace-007","spanId":"span-039","parentSpanId":"span-033","amount":98.99,"currency":"USD"}
+{"timestamp":"2024-03-01T08:35:26.600Z","level":"info","msg":"Payment successful","traceId":"trace-007","spanId":"span-039","transaction_id":"txn-001"}
+{"timestamp":"2024-03-01T08:35:26.700Z","level":"debug","msg":"Sending order confirmation notification","traceId":"trace-007","spanId":"span-042","parentSpanId":"span-033","order_id":"order-789"}
+{"timestamp":"2024-03-01T08:35:27.100Z","level":"info","msg":"HTTP 201 Created response sent","traceId":"trace-007","spanId":"span-033","order_id":"order-789","response_time_ms":"2.1"}
+{"timestamp":"2024-03-01T08:40:40Z","level":"info","msg":"Received HTTP PUT request","path":"/api/users/123","method":"PUT","traceId":"trace-008","spanId":"span-045","client_ip":"192.168.1.107"}
+{"timestamp":"2024-03-01T08:40:40.100Z","level":"debug","msg":"Validating update request","traceId":"trace-008","spanId":"span-046","parentSpanId":"span-045"}
+{"timestamp":"2024-03-01T08:40:40.150Z","level":"info","msg":"Update validation passed","traceId":"trace-008","spanId":"span-046"}
+{"timestamp":"2024-03-01T08:40:40.200Z","level":"debug","msg":"Calling UpdateUser RPC","traceId":"trace-008","spanId":"span-047","parentSpanId":"span-045","service_target":"user-service:50051"}
+{"timestamp":"2024-03-01T08:40:40.600Z","level":"info","msg":"Received user update response","traceId":"trace-008","spanId":"span-047","status":"ok"}
+{"timestamp":"2024-03-01T08:40:40.700Z","level":"info","msg":"HTTP 200 OK response sent","traceId":"trace-008","spanId":"span-045","status_code":200,"response_time_ms":"0.65"}
+{"timestamp":"2024-03-01T08:45:50Z","level":"info","msg":"Received HTTP GET request","path":"/api/orders/order-789","method":"GET","traceId":"trace-009","spanId":"span-050","client_ip":"192.168.1.108"}
+{"timestamp":"2024-03-01T08:45:50.100Z","level":"debug","msg":"Calling GetOrder RPC","traceId":"trace-009","spanId":"span-051","parentSpanId":"span-050","service_target":"product-service:50052"}
+{"timestamp":"2024-03-01T08:45:50.500Z","level":"info","msg":"Received order data","traceId":"trace-009","spanId":"span-051","order_status":"completed"}
+{"timestamp":"2024-03-01T08:45:50.600Z","level":"info","msg":"HTTP 200 OK response sent","traceId":"trace-009","spanId":"span-050","order_id":"order-789","response_time_ms":"0.6"}
+{"timestamp":"2024-03-01T08:50:05Z","level":"info","msg":"Received HTTP PATCH request","path":"/api/products/456","method":"PATCH","traceId":"trace-010","spanId":"span-054","client_ip":"192.168.1.109"}
+{"timestamp":"2024-03-01T08:50:05.100Z","level":"debug","msg":"Validating product update","traceId":"trace-010","spanId":"span-055","parentSpanId":"span-054"}
+{"timestamp":"2024-03-01T08:50:05.150Z","level":"error","msg":"Invalid product ID format","traceId":"trace-010","spanId":"span-055","error_code":"INVALID_INPUT"}
+{"timestamp":"2024-03-01T08:50:05.250Z","level":"info","msg":"HTTP 400 Bad Request response sent","traceId":"trace-010","spanId":"span-054","status_code":400,"error":"Invalid product ID","response_time_ms":"0.2"}
+{"timestamp":"2024-03-01T08:55:15Z","level":"warn","msg":"High latency detected in product-service","latency_ms":2500,"threshold_ms":1000}
+{"timestamp":"2024-03-01T09:00:25Z","level":"info","msg":"Received HTTP POST request","path":"/api/orders","method":"POST","traceId":"trace-011","spanId":"span-056","client_ip":"192.168.1.110"}
+{"timestamp":"2024-03-01T09:00:25.100Z","level":"debug","msg":"Validating order request","traceId":"trace-011","spanId":"span-057","parentSpanId":"span-056"}
+{"timestamp":"2024-03-01T09:00:25.150Z","level":"info","msg":"Order validation passed","traceId":"trace-011","spanId":"span-057","items_count":5}
+{"timestamp":"2024-03-01T09:00:25.200Z","level":"debug","msg":"Calling GetProducts RPC","traceId":"trace-011","spanId":"span-058","parentSpanId":"span-056","service_target":"product-service:50052"}
+{"timestamp":"2024-03-01T09:00:25.600Z","level":"error","msg":"RPC call timeout to product-service","traceId":"trace-011","spanId":"span-058","error":"deadline exceeded","service_target":"product-service:50052"}
+{"timestamp":"2024-03-01T09:00:25.650Z","level":"error","msg":"Failed to retrieve products","traceId":"trace-011","spanId":"span-056","error":"product-service timeout"}
+{"timestamp":"2024-03-01T09:00:25.700Z","level":"info","msg":"HTTP 503 Service Unavailable response sent","traceId":"trace-011","spanId":"span-056","status_code":503,"response_time_ms":"0.6"}
+{"timestamp":"2024-03-01T09:20:10Z","level":"warn","msg":"Cache eviction triggered","reason":"memory_threshold_exceeded","evicted_items":1250,"cache_size":"256MB"}

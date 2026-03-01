@@ -1,0 +1,9 @@
+{"timestamp":"2024-03-01T08:00:04Z","level":"info","msg":"Notification Service started, HTTP on port 8082","service":"notification-service","hostname":"host-005","version":"1.3.1"}
+{"timestamp":"2024-03-01T08:20:45.900Z","level":"info","msg":"Notification request received","service":"notification-service","traceId":"trace-004","spanId":"span-023","parentSpanId":"span-022","type":"welcome","recipient":"jane_smith@example.com"}
+{"timestamp":"2024-03-01T08:20:46.000Z","level":"debug","msg":"Sending email","service":"notification-service","traceId":"trace-004","spanId":"span-024","parentSpanId":"span-023","template":"welcome_email"}
+{"timestamp":"2024-03-01T08:20:46.100Z","level":"info","msg":"Email sent successfully","service":"notification-service","traceId":"trace-004","spanId":"span-023","status":"sent"}
+{"timestamp":"2024-03-01T08:35:26.800Z","level":"info","msg":"Notification request received","service":"notification-service","traceId":"trace-007","spanId":"span-043","parentSpanId":"span-042","type":"order_confirmation","recipient":"customer@example.com"}
+{"timestamp":"2024-03-01T08:35:26.900Z","level":"debug","msg":"Sending email","service":"notification-service","traceId":"trace-007","spanId":"span-044","parentSpanId":"span-043","template":"order_confirmation"}
+{"timestamp":"2024-03-01T08:35:27.000Z","level":"info","msg":"Email sent successfully","service":"notification-service","traceId":"trace-007","spanId":"span-043","status":"sent"}
+{"timestamp":"2024-03-01T09:10:45Z","level":"info","msg":"Batch processing started","service":"notification-service","batch_size":25,"recipients":150}
+{"timestamp":"2024-03-01T09:15:55Z","level":"info","msg":"Batch processing completed","service":"notification-service","batch_size":25,"total_sent":150,"total_failed":0}

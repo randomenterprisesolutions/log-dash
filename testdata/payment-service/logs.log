@@ -1,0 +1,10 @@
+{"timestamp":"2024-03-01T08:00:03Z","level":"info","msg":"Payment Service started, HTTP on port 8081","service":"payment-service","hostname":"host-004","version":"1.0.5"}
+{"timestamp":"2024-03-01T08:10:21.000Z","level":"info","msg":"Payment request received","service":"payment-service","traceId":"trace-002","spanId":"span-012","parentSpanId":"span-011","amount":165.00}
+{"timestamp":"2024-03-01T08:10:21.100Z","level":"debug","msg":"Validating payment method","service":"payment-service","traceId":"trace-002","spanId":"span-013","parentSpanId":"span-012"}
+{"timestamp":"2024-03-01T08:10:21.150Z","level":"error","msg":"Payment processing failed - Card declined","service":"payment-service","traceId":"trace-002","spanId":"span-013","error_code":"CARD_DECLINED","card_last4":"4242"}
+{"timestamp":"2024-03-01T08:10:21.200Z","level":"warn","msg":"Payment transaction failed","service":"payment-service","traceId":"trace-002","spanId":"span-012","status":"failed","error":"Card declined"}
+{"timestamp":"2024-03-01T08:35:26.000Z","level":"info","msg":"Payment request received","service":"payment-service","traceId":"trace-007","spanId":"span-040","parentSpanId":"span-039","amount":98.99}
+{"timestamp":"2024-03-01T08:35:26.100Z","level":"debug","msg":"Validating payment method","service":"payment-service","traceId":"trace-007","spanId":"span-041","parentSpanId":"span-040"}
+{"timestamp":"2024-03-01T08:35:26.200Z","level":"debug","msg":"Processing payment with gateway","service":"payment-service","traceId":"trace-007","spanId":"span-041","processor":"stripe"}
+{"timestamp":"2024-03-01T08:35:26.400Z","level":"info","msg":"Payment authorized","service":"payment-service","traceId":"trace-007","spanId":"span-041","authorization_code":"AUTH-987654"}
+{"timestamp":"2024-03-01T08:35:26.500Z","level":"info","msg":"Payment transaction completed","service":"payment-service","traceId":"trace-007","spanId":"span-040","status":"success","transaction_id":"txn-001"}
