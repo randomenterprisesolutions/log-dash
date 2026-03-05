@@ -122,6 +122,12 @@ impl LogDashboard {
     }
 
     fn load_files(&mut self, files: Vec<PathBuf>) {
+        // Clear all previous state so loading a new file/folder starts fresh.
+        self.engine.clear();
+        self.ui_state.active_filters = crate::engine::filters::FilterCriteria::new();
+        self.ui_state.selected_event = None;
+        self.ui_state.error_message = None;
+
         for file_path in files {
             if file_path.is_dir() {
                 self.load_directory(&file_path);

@@ -22,6 +22,12 @@ impl LogEngine {
         }
     }
 
+    /// Reset the engine to its initial empty state.
+    pub fn clear(&mut self) {
+        self.events.clear();
+        self.services.clear();
+    }
+
     /// Add events, updating the service registry incrementally.
     /// Sorts the incoming batch then merges it into the already-sorted master list
     /// in O(k log k + n) instead of O((n+k) log(n+k)).
