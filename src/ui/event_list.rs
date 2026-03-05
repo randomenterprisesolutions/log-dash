@@ -1,8 +1,8 @@
 use crate::engine::Event;
-use iced::widget::{button, column, container, row, scrollable, text, Container};
+use iced::widget::{button, column, container, row, scrollable, text};
 
 /// How much to darken the service color for unselected event row backgrounds.
-pub const SERVICE_COLOR_BRIGHTNESS: f32 = 0.4;
+pub const SERVICE_COLOR_BRIGHTNESS: f32 = 0.18;
 use iced::{Background, Color, Element, Length};
 use iced::widget::canvas::{self, Path};
 use iced::{mouse, Point, Rectangle, Renderer, Theme};
@@ -13,6 +13,7 @@ use crate::utils::ServiceColoring;
 /// A thin horizontal bar the user can drag to resize the detail panel.
 pub struct DragHandle {
     pub current_height: f32,
+    pub dark_mode: bool,
 }
 
 impl canvas::Program<crate::ui::Message> for DragHandle {
@@ -28,16 +29,16 @@ impl canvas::Program<crate::ui::Message> for DragHandle {
     ) -> Vec<canvas::Geometry> {
         let mut frame = canvas::Frame::new(renderer, bounds.size());
         let hovered = cursor.is_over(bounds);
-        let color = if hovered {
-            Color::from_rgba(1.0, 1.0, 1.0, 0.5)
+        let base = if self.dark_mode {
+            Color::from_rgba(1.0, 1.0, 1.0, if hovered { 0.5 } else { 0.25 })
         } else {
-            Color::from_rgba(1.0, 1.0, 1.0, 0.2)
+            Color::from_rgba(0.0, 0.0, 0.0, if hovered { 0.4 } else { 0.18 })
         };
         // Three short horizontal dots to hint draggability
         let y = bounds.height / 2.0;
         for i in 0..3u32 {
             let x = bounds.width / 2.0 - 10.0 + i as f32 * 10.0;
-            frame.fill(&Path::circle(Point::new(x, y), 2.0), color);
+            frame.fill(&Path::circle(Point::new(x, y), 2.0), base);
         }
         vec![frame.into_geometry()]
     }
@@ -93,6 +94,7 @@ impl canvas::Program<crate::ui::Message> for DragHandle {
 pub fn event_list_panel(
     events: &[Event],
     selected_event_id: &Option<String>,
+    dark_mode: bool,
 ) -> Element<'static, crate::ui::Message> {
     if events.is_empty() {
         return container(text("No events to display")).into();
@@ -102,41 +104,66 @@ pub fn event_list_panel(
         .iter()
         .map(|event| {
             let is_selected = selected_event_id.as_ref() == Some(&event.id);
-            
-            // Get service color
             let (r, g, b) = ServiceColoring::get_color(&event.service);
-            
-            let bg_color = if is_selected {
-                Color::from_rgb(0.2, 0.2, 0.4)
+
+            let (bg_color, text_color) = if is_selected {
+                if dark_mode {
+                    (Color::from_rgb(0.15, 0.20, 0.42), Color::from_rgb(1.0, 1.0, 1.0))
+                } else {
+                    (Color::from_rgb(0.80, 0.87, 1.0), Color::from_rgb(0.05, 0.05, 0.20))
+                }
+            } else if dark_mode {
+                // blend service color at 25% into a dark base (0.07)
+                (
+                    Color::from_rgb(0.07 + r * 0.22, 0.07 + g * 0.22, 0.07 + b * 0.22),
+                    Color::from_rgb(0.88, 0.88, 0.90),
+                )
             } else {
-                Color::from_rgb(r * SERVICE_COLOR_BRIGHTNESS, g * SERVICE_COLOR_BRIGHTNESS, b * SERVICE_COLOR_BRIGHTNESS)
+                // alpha-blend service color at 15% over white
+                (
+                    Color::from_rgb((0.85 + r * 0.15).min(1.0), (0.85 + g * 0.15).min(1.0), (0.85 + b * 0.15).min(1.0)),
+                    Color::from_rgb(0.08, 0.08, 0.12),
+                )
             };
+
+            let accent_color = Color::from_rgb(r, g, b);
 
             // Format timestamp
             let timestamp_str = event.timestamp.format("%H:%M:%S%.3f").to_string();
 
             let event_text = text(format!(
-                "{} [{}] {} - {}",
+                "{}  [{}]  {}  —  {}",
                 timestamp_str, event.level, event.service, event.message
             ))
-            .size(11)
+            .size(12)
             .width(Length::Fill);
 
             let event_id = event.id.clone();
-            let styled_container: Container<'_, crate::ui::Message> = 
-                container(event_text)
-                    .padding(6)
-                    .width(Length::Fill)
-                    .style(move |_theme: &iced::Theme| {
-                        container::Appearance {
-                            text_color: Some(Color::from_rgb(1.0, 1.0, 1.0)),
-                            background: Some(Background::Color(bg_color)),
-                            border: Default::default(),
-                            shadow: Default::default(),
-                        }
-                    });
 
-            button(styled_container)
+            // Inner row bg, offset 4px left to reveal accent color behind it
+            let inner = container(event_text)
+                .padding([7, 10])
+                .width(Length::Fill)
+                .style(move |_theme: &iced::Theme| container::Appearance {
+                    text_color: Some(text_color),
+                    background: Some(Background::Color(bg_color)),
+                    border: Default::default(),
+                    shadow: Default::default(),
+                });
+
+            // Outer container in accent color with 4px left padding = accent bar effect
+            let outer = container(
+                container(inner).padding([0, 0, 0, 4]).width(Length::Fill)
+            )
+            .width(Length::Fill)
+            .style(move |_theme: &iced::Theme| container::Appearance {
+                background: Some(Background::Color(accent_color)),
+                text_color: None,
+                border: Default::default(),
+                shadow: Default::default(),
+            });
+
+            button(outer)
                 .on_press(crate::ui::Message::EventSelected(event_id))
                 .width(Length::Fill)
                 .padding(0)
@@ -144,7 +171,7 @@ pub fn event_list_panel(
         })
         .collect();
 
-    let content = column(event_rows).padding(5).spacing(2);
+    let content = column(event_rows).padding(6).spacing(2);
 
     scrollable(content)
         .width(Length::Fill)
@@ -158,15 +185,16 @@ pub fn event_detail_panel(
     dark_mode: bool,
     height: f32,
 ) -> Element<'static, crate::ui::Message> {
-    let (bg_r, bg_g, bg_b, text_r, text_g, text_b) = if dark_mode {
-        (0.12, 0.12, 0.12, 1.0, 1.0, 1.0)
+    let (bg_r, bg_g, bg_b, text_r, text_g, text_b, border_color) = if dark_mode {
+        (0.11, 0.11, 0.15, 0.90, 0.90, 0.92, iced::Color::from_rgba(1.0, 1.0, 1.0, 0.08))
     } else {
-        (0.88, 0.88, 0.88, 0.05, 0.05, 0.05)
+        (0.95, 0.95, 0.98, 0.08, 0.08, 0.12, iced::Color::from_rgba(0.0, 0.0, 0.0, 0.10))
     };
 
-    let close_button = button("Close")
+    let close_button = button(text("x").size(14))
         .on_press(crate::ui::Message::EventDeselected)
-        .padding(4);
+        .padding([4, 12])
+        .style(iced::theme::Button::Secondary);
 
     // use an empty container as spacer instead of a transparent button to avoid stray styling
     let close_bar = row(vec![
@@ -198,7 +226,7 @@ pub fn event_detail_panel(
         .height(Length::Fill);
 
     // Drag handle above the panel
-    let drag_handle = canvas::Canvas::new(DragHandle { current_height: height })
+    let drag_handle = canvas::Canvas::new(DragHandle { current_height: height, dark_mode })
         .width(Length::Fill)
         .height(10);
 
@@ -210,7 +238,11 @@ pub fn event_detail_panel(
             container::Appearance {
                 text_color: Some(Color::from_rgb(text_r, text_g, text_b)),
                 background: Some(Background::Color(Color::from_rgb(bg_r, bg_g, bg_b))),
-                border: Default::default(),
+                border: iced::Border {
+                    color: border_color,
+                    width: 1.0,
+                    radius: 8.0.into(),
+                },
                 shadow: Default::default(),
             }
         });

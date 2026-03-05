@@ -3,9 +3,25 @@ pub mod parsers;
 pub mod ui;
 pub mod utils;
 
-use iced::widget::{button, column, container, row, text, text_input, Space};
+use iced::widget::{button, column, container, row, text, text_input};
 use iced::{Element, Length, Sandbox, Settings};
 use std::path::PathBuf;
+
+/// Pill-shaped button (fully rounded ends). Good for standalone controls like the theme toggle.
+fn btn_pill(label: &str, msg: crate::ui::Message) -> iced::widget::Button<'static, crate::ui::Message> {
+    button(text(label.to_string()).size(13))
+        .on_press(msg)
+        .padding([7, 18])
+        .style(iced::theme::Button::Secondary)
+}
+
+/// Flat-grouped button — used for Open Files / Open Folder so they read as one control.
+fn btn_group(label: &str, msg: crate::ui::Message) -> iced::widget::Button<'static, crate::ui::Message> {
+    button(text(label.to_string()).size(13))
+        .on_press(msg)
+        .padding([7, 14])
+        .style(iced::theme::Button::Secondary)
+}
 
 /// Theme color configuration
 #[derive(Clone, Copy)]
@@ -69,7 +85,6 @@ impl Sandbox for LogDashboard {
 
         let mut sections: Vec<Element<_>> = vec![
             self.build_toolbar(filtered_events.len(), all_events.len(), services.len()),
-            self.build_search_bar(),
             self.build_main_content(colors, &services, &filtered_events),
         ];
         if let Some(banner) = self.build_error_banner(colors) {
@@ -152,21 +167,21 @@ impl LogDashboard {
     fn get_colors(&self) -> ThemeColors {
         if self.ui_state.dark_mode {
             ThemeColors {
-                bg_main: iced::Color::from_rgb(0.05, 0.05, 0.05),
-                bg_left: iced::Color::from_rgb(0.1, 0.1, 0.1),
-                bg_right: iced::Color::from_rgb(0.08, 0.08, 0.08),
+                bg_main: iced::Color::from_rgb(0.08, 0.08, 0.10),
+                bg_left: iced::Color::from_rgb(0.11, 0.11, 0.14),
+                bg_right: iced::Color::from_rgb(0.09, 0.09, 0.11),
                 bg_error: iced::Color::from_rgb(0.3, 0.1, 0.1),
-                text: iced::Color::from_rgb(1.0, 1.0, 1.0),
-                text_error: iced::Color::from_rgb(1.0, 0.3, 0.3),
+                text: iced::Color::from_rgb(0.92, 0.92, 0.94),
+                text_error: iced::Color::from_rgb(1.0, 0.4, 0.4),
             }
         } else {
             ThemeColors {
-                bg_main: iced::Color::from_rgb(0.95, 0.95, 0.95),
-                bg_left: iced::Color::from_rgb(0.90, 0.90, 0.90),
-                bg_right: iced::Color::from_rgb(0.92, 0.92, 0.92),
-                bg_error: iced::Color::from_rgb(1.0, 0.85, 0.85),
-                text: iced::Color::from_rgb(0.05, 0.05, 0.05),
-                text_error: iced::Color::from_rgb(0.8, 0.2, 0.2),
+                bg_main: iced::Color::from_rgb(0.94, 0.94, 0.96),
+                bg_left: iced::Color::from_rgb(0.88, 0.88, 0.92),
+                bg_right: iced::Color::from_rgb(1.0, 1.0, 1.0),
+                bg_error: iced::Color::from_rgb(1.0, 0.88, 0.88),
+                text: iced::Color::from_rgb(0.08, 0.08, 0.12),
+                text_error: iced::Color::from_rgb(0.75, 0.15, 0.15),
             }
         }
     }
@@ -178,54 +193,34 @@ impl LogDashboard {
         filtered_count: usize,
         total_count: usize,
         service_count: usize,
-    ) -> Element<'static, ui::Message> {
-        let header = row(vec![
-            text(format!("Events: {} / {}", filtered_count, total_count))
-                .size(12)
-                .into(),
-            text(format!("Services: {}", service_count))
-                .size(12)
-                .into(),
+    ) -> Element<'_, ui::Message> {
+        // Show the mode you'll switch TO (not the current mode)
+        let theme_button_text = if self.ui_state.dark_mode { "Light" } else { "Dark" };
+
+        let search_input = text_input("Search message or service...", self.ui_state.search_text())
+            .on_input(ui::Message::SearchChanged)
+            .padding(8)
+            .width(Length::Fill);
+
+        let stats = row(vec![
+            text(format!("Events: {} / {}", filtered_count, total_count)).size(12).into(),
+            text(format!("Services: {}", service_count)).size(12).into(),
         ])
         .spacing(14);
 
-        let theme_button_text = if self.ui_state.dark_mode {
-            "Dark"
-        } else {
-            "Light"
-        };
-
         row(vec![
-            container(button("Open Files").on_press(ui::Message::LoadFileRequested).padding(8)).into(),
-            container(button("Open Folder").on_press(ui::Message::OpenFolderRequested).padding(8)).into(),
-            container(header).padding([0, 16]).center_y().into(),
-            Space::with_width(Length::Fill).into(),
-            container(
-                button(theme_button_text)
-                    .on_press(ui::Message::ToggleDarkMode)
-                    .padding(8),
-            )
-            .center_y()
-            .padding([0, 10])
-            .into(),
+            row(vec![
+                btn_group("Open Files",  ui::Message::LoadFileRequested).into(),
+                btn_group("Open Folder", ui::Message::OpenFolderRequested).into(),
+            ]).spacing(1).into(),
+            container(search_input).width(Length::Fill).into(),
+            container(stats).padding([0, 16]).center_y().into(),
+            btn_pill(theme_button_text, ui::Message::ToggleDarkMode).into(),
         ])
         .spacing(8)
         .padding(10)
         .align_items(iced::Alignment::Center)
         .into()
-    }
-
-    fn build_search_bar(&self) -> Element<'_, ui::Message> {
-        let search_input =
-            text_input("Search message or service...", self.ui_state.search_text())
-                .on_input(ui::Message::SearchChanged)
-                .padding(8)
-                .width(Length::Fill);
-
-        row(vec![container(search_input).width(Length::Fill).into()])
-            .spacing(8)
-            .padding(10)
-            .into()
     }
 
     fn build_main_content(
@@ -238,18 +233,12 @@ impl LogDashboard {
             self.ui_state.active_filters.levels.as_deref().unwrap_or_default(),
             services,
             self.ui_state.selected_services(),
+            self.ui_state.dark_mode,
         );
         let right_panel = self.build_right_panel(filtered_events);
 
-        let bg_left = colors.bg_left;
         let left_container = container(left_panel)
-            .width(Length::Fixed(250.0))
-            .style(move |_theme: &iced::Theme| container::Appearance {
-                text_color: None,
-                background: Some(iced::Background::Color(bg_left)),
-                border: Default::default(),
-                shadow: Default::default(),
-            });
+            .width(Length::Fixed(220.0));
 
         let bg_right = colors.bg_right;
         let right_container = container(right_panel)
@@ -257,7 +246,11 @@ impl LogDashboard {
             .style(move |_theme: &iced::Theme| container::Appearance {
                 text_color: None,
                 background: Some(iced::Background::Color(bg_right)),
-                border: Default::default(),
+                border: iced::Border {
+                    color: iced::Color::from_rgba(0.0, 0.0, 0.0, 0.08),
+                    width: 1.0,
+                    radius: 8.0.into(),
+                },
                 shadow: Default::default(),
             });
 
@@ -268,8 +261,11 @@ impl LogDashboard {
     }
 
     fn build_right_panel(&self, filtered_events: &[engine::Event]) -> Element<'_, ui::Message> {
-        let event_list =
-            ui::event_list::event_list_panel(filtered_events, &self.ui_state.selected_event);
+        let event_list = ui::event_list::event_list_panel(
+            filtered_events,
+            &self.ui_state.selected_event,
+            self.ui_state.dark_mode,
+        );
 
         if let Some(selected_id) = &self.ui_state.selected_event {
             if let Some(selected_event) = filtered_events.iter().find(|e| &e.id == selected_id) {
