@@ -6,6 +6,13 @@ pub const DETAIL_HEIGHT_MIN: f32 = 80.0;
 /// Maximum height of the event detail panel in pixels.
 pub const DETAIL_HEIGHT_MAX: f32 = 600.0;
 
+/// Minimum width of the left sidebar (filter panel) in pixels.
+pub const SIDEBAR_WIDTH_MIN: f32 = 140.0;
+/// Maximum width of the left sidebar (filter panel) in pixels.
+pub const SIDEBAR_WIDTH_MAX: f32 = 420.0;
+/// Default width of the left sidebar in pixels.
+pub const SIDEBAR_WIDTH_DEFAULT: f32 = 220.0;
+
 /// UI message types
 #[derive(Debug, Clone)]
 pub enum Message {
@@ -18,6 +25,7 @@ pub enum Message {
     SearchChanged(String),
     ToggleDarkMode,
     DetailResized(f32),
+    SidebarResized(f32),
 }
 
 /// UI state for the dashboard
@@ -27,6 +35,7 @@ pub struct DashboardState {
     pub(crate) error_message: Option<String>,
     pub(crate) dark_mode: bool,
     pub(crate) detail_height: f32,
+    pub(crate) sidebar_width: f32,
 }
 
 impl DashboardState {
@@ -37,6 +46,7 @@ impl DashboardState {
             error_message: None,
             dark_mode: false,
             detail_height: 220.0,
+            sidebar_width: SIDEBAR_WIDTH_DEFAULT,
         }
     }
 
@@ -91,6 +101,9 @@ impl DashboardState {
             }
             Message::DetailResized(new_h) => {
                 self.detail_height = new_h.clamp(DETAIL_HEIGHT_MIN, DETAIL_HEIGHT_MAX);
+            }
+            Message::SidebarResized(new_w) => {
+                self.sidebar_width = new_w.clamp(SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX);
             }
             Message::EventSelected(event_id) => {
                 // Toggle: clicking the already-selected event deselects it.

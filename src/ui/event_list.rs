@@ -90,6 +90,99 @@ impl canvas::Program<crate::ui::Message> for DragHandle {
     }
 }
 
+// ── Vertical drag handle (sidebar resize) ────────────────────────────────────
+
+/// A thin vertical bar the user can drag horizontally to resize the filter sidebar.
+pub struct VerticalDragHandle {
+    pub current_width: f32,
+    pub dark_mode: bool,
+}
+
+impl canvas::Program<crate::ui::Message> for VerticalDragHandle {
+    type State = Option<(f32, f32)>; // (pointer_x_at_press, width_at_press)
+
+    fn draw(
+        &self,
+        _state: &Option<(f32, f32)>,
+        renderer: &Renderer,
+        _theme: &Theme,
+        bounds: Rectangle,
+        cursor: mouse::Cursor,
+    ) -> Vec<canvas::Geometry> {
+        let mut frame = canvas::Frame::new(renderer, bounds.size());
+        let hovered = cursor.is_over(bounds);
+        let base = if self.dark_mode {
+            Color::from_rgba(1.0, 1.0, 1.0, if hovered { 0.5 } else { 0.25 })
+        } else {
+            Color::from_rgba(0.0, 0.0, 0.0, if hovered { 0.4 } else { 0.18 })
+        };
+        // Three short vertical dots to hint draggability
+        let x = bounds.width / 2.0;
+        for i in 0..3u32 {
+            let y = bounds.height / 2.0 - 10.0 + i as f32 * 10.0;
+            frame.fill(&Path::circle(Point::new(x, y), 2.0), base);
+        }
+        vec![frame.into_geometry()]
+    }
+
+    fn update(
+        &self,
+        state: &mut Option<(f32, f32)>,
+        event: canvas::Event,
+        bounds: Rectangle,
+        cursor: mouse::Cursor,
+    ) -> (canvas::event::Status, Option<crate::ui::Message>) {
+        match event {
+            canvas::Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
+                if let Some(pos) = cursor.position_over(bounds) {
+                    *state = Some((pos.x, self.current_width));
+                    return (canvas::event::Status::Captured, None);
+                }
+            }
+            canvas::Event::Mouse(mouse::Event::CursorMoved { position }) => {
+                if let Some((start_x, start_w)) = *state {
+                    let delta = position.x - start_x;
+                    let new_w = (start_w + delta).clamp(
+                        crate::ui::SIDEBAR_WIDTH_MIN,
+                        crate::ui::SIDEBAR_WIDTH_MAX,
+                    );
+                    return (
+                        canvas::event::Status::Captured,
+                        Some(crate::ui::Message::SidebarResized(new_w)),
+                    );
+                }
+            }
+            canvas::Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+                *state = None;
+            }
+            _ => {}
+        }
+        (canvas::event::Status::Ignored, None)
+    }
+
+    fn mouse_interaction(
+        &self,
+        state: &Option<(f32, f32)>,
+        bounds: Rectangle,
+        cursor: mouse::Cursor,
+    ) -> mouse::Interaction {
+        if state.is_some() || cursor.is_over(bounds) {
+            mouse::Interaction::ResizingHorizontally
+        } else {
+            mouse::Interaction::default()
+        }
+    }
+}
+
+/// Create a vertical resize handle for the filter sidebar.
+/// Place this between the left panel and the right panel in a `row`.
+pub fn sidebar_drag_handle(current_width: f32, dark_mode: bool) -> Element<'static, crate::ui::Message> {
+    canvas::Canvas::new(VerticalDragHandle { current_width, dark_mode })
+        .width(Length::Fixed(12.0))
+        .height(Length::Fill)
+        .into()
+}
+
 /// Display a list of events with service color coding and timestamps
 pub fn event_list_panel(
     events: &[Event],
