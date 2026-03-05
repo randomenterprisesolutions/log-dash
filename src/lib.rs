@@ -3,7 +3,7 @@ pub mod parsers;
 pub mod ui;
 pub mod utils;
 
-use iced::widget::{button, canvas, column, container, row, text, text_input, Space};
+use iced::widget::{button, column, container, row, text, text_input, Space};
 use iced::{Element, Length, Sandbox, Settings};
 use std::path::PathBuf;
 
@@ -189,17 +189,21 @@ impl LogDashboard {
         ])
         .spacing(14);
 
+        let theme_button_text = if self.ui_state.dark_mode {
+            "Dark"
+        } else {
+            "Light"
+        };
+
         row(vec![
             container(button("Open Files").on_press(ui::Message::LoadFileRequested).padding(8)).into(),
             container(button("Open Folder").on_press(ui::Message::OpenFolderRequested).padding(8)).into(),
             container(header).padding([0, 16]).center_y().into(),
             Space::with_width(Length::Fill).into(),
             container(
-                canvas::Canvas::new(ui::toggle::ToggleSwitch {
-                    is_on: self.ui_state.dark_mode,
-                })
-                .width(44)
-                .height(24),
+                button(theme_button_text)
+                    .on_press(ui::Message::ToggleDarkMode)
+                    .padding(8),
             )
             .center_y()
             .padding([0, 10])

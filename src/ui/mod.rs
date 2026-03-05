@@ -1,6 +1,5 @@
 pub mod filters;
 pub mod event_list;
-pub mod toggle;
 
 /// Minimum height of the event detail panel in pixels.
 pub const DETAIL_HEIGHT_MIN: f32 = 80.0;
@@ -36,7 +35,7 @@ impl DashboardState {
             active_filters: crate::engine::filters::FilterCriteria::new(),
             selected_event: None,
             error_message: None,
-            dark_mode: true,
+            dark_mode: false,
             detail_height: 220.0,
         }
     }
