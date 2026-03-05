@@ -244,7 +244,12 @@ impl LogDashboard {
         let right_panel = self.build_right_panel(filtered_events);
 
         let left_container = container(left_panel)
-            .width(Length::Fixed(220.0));
+            .width(Length::Fixed(self.ui_state.sidebar_width));
+
+        let drag_handle = ui::event_list::sidebar_drag_handle(
+            self.ui_state.sidebar_width,
+            self.ui_state.dark_mode,
+        );
 
         let bg_right = colors.bg_right;
         let right_container = container(right_panel)
@@ -260,7 +265,7 @@ impl LogDashboard {
                 shadow: Default::default(),
             });
 
-        row(vec![left_container.into(), right_container.into()])
+        row(vec![left_container.into(), drag_handle, right_container.into()])
             .spacing(10)
             .padding(10)
             .into()
