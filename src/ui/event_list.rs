@@ -1,5 +1,5 @@
 use crate::engine::Event;
-use iced::widget::{button, column, container, row, scrollable, text};
+use iced::widget::{button, column, container, row, scrollable, text, text_editor};
 
 /// How much to darken the service color for unselected event row backgrounds.
 pub const SERVICE_COLOR_BRIGHTNESS: f32 = 0.18;
@@ -273,11 +273,11 @@ pub fn event_list_panel(
 }
 
 /// Display details of a selected event with theme support and resizable height.
-pub fn event_detail_panel(
-    event: &Event,
+pub fn event_detail_panel<'a>(
     dark_mode: bool,
     height: f32,
-) -> Element<'static, crate::ui::Message> {
+    content: &'a iced::widget::text_editor::Content,
+) -> Element<'a, crate::ui::Message> {
     let (bg_r, bg_g, bg_b, text_r, text_g, text_b, border_color) = if dark_mode {
         (0.11, 0.11, 0.15, 0.90, 0.90, 0.92, iced::Color::from_rgba(1.0, 1.0, 1.0, 0.08))
     } else {
@@ -298,22 +298,16 @@ pub fn event_detail_panel(
     ])
     .width(Length::Fill);
 
-    // Pretty-print the raw JSON
-    let json_str = serde_json::to_string_pretty(&event.raw)
-        .unwrap_or_else(|_| "Unable to format JSON".to_string());
-
-    let json_display = text(json_str)
-        .size(14)
-        .width(Length::Fill);
+    let json_editor = text_editor(content)
+        .on_action(crate::ui::Message::TextEditorAction)
+        .height(Length::Fill);
 
     let content_items = vec![
         close_bar.into(),
-        scrollable(json_display)
-            .height(Length::Fill)
-            .into(),
+        json_editor.into(),
     ];
 
-    let content = column(content_items)
+    let detail_column = column(content_items)
         .padding(10)
         .spacing(4)
         .height(Length::Fill);
@@ -323,7 +317,7 @@ pub fn event_detail_panel(
         .width(Length::Fill)
         .height(10);
 
-    let panel = container(content)
+    let panel = container(detail_column)
         .padding(10)
         .width(Length::Fill)
         .height(Length::Fixed(height))
