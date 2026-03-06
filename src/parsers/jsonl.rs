@@ -176,7 +176,7 @@ mod tests {
     #[test]
     fn test_parse_jsonl_line() {
         let parser = JsonlParser;
-        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"test message","service":"api","traceId":"123"}"#;
+        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"test message","service_name":"api","traceId":"123"}"#;
 
         let event = parser
             .parse_line(line, "test.jsonl")
@@ -207,7 +207,7 @@ mod tests {
     fn test_service_explicit_field_takes_priority_over_folder() {
         let parser = JsonlParser;
         // Has "service" field — folder name must NOT override it
-        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"ok","service":"payment-service"}"#;
+        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"ok","service_name":"payment-service"}"#;
 
         let event = parser
             .parse_line(line, "/logs/some-folder/logs.txt")
