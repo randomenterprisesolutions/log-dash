@@ -98,12 +98,8 @@ impl JsonlParser {
 
     /// Extract service from common field names, returning None when absent.
     fn extract_service(obj: &Value) -> Option<String> {
-        let service_fields = ["service", "service_name", "app", "application", "host"];
-
-        for field in &service_fields {
-            if let Some(value) = obj.get(*field) {
-                return Some(Self::value_to_string(value));
-            }
+        if let Some(Value::String(s)) = obj.get("service_name") {
+            return Some(s.clone());
         }
 
         None
