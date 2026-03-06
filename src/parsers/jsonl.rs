@@ -98,12 +98,8 @@ impl JsonlParser {
 
     /// Extract service from common field names, returning None when absent.
     fn extract_service(obj: &Value) -> Option<String> {
-        let service_fields = ["service", "service_name", "app", "application", "host"];
-
-        for field in &service_fields {
-            if let Some(value) = obj.get(*field) {
-                return Some(Self::value_to_string(value));
-            }
+        if let Some(Value::String(s)) = obj.get("service_name") {
+            return Some(s.clone());
         }
 
         None
@@ -180,7 +176,7 @@ mod tests {
     #[test]
     fn test_parse_jsonl_line() {
         let parser = JsonlParser;
-        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"test message","service":"api","traceId":"123"}"#;
+        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"test message","service_name":"api","traceId":"123"}"#;
 
         let event = parser
             .parse_line(line, "test.jsonl")
@@ -211,7 +207,7 @@ mod tests {
     fn test_service_explicit_field_takes_priority_over_folder() {
         let parser = JsonlParser;
         // Has "service" field — folder name must NOT override it
-        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"ok","service":"payment-service"}"#;
+        let line = r#"{"timestamp":"2024-03-01T10:00:00Z","level":"info","message":"ok","service_name":"payment-service"}"#;
 
         let event = parser
             .parse_line(line, "/logs/some-folder/logs.txt")
