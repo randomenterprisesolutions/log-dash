@@ -134,9 +134,21 @@ fn generate_ico_and_embed(manifest_dir: &str, out_dir: &str, tree: &resvg::usvg:
     // Embed the icon into the Windows PE binary (shows in Explorer & taskbar).
     let mut res = winres::WindowsResource::new();
     res.set_icon(ico_out.to_str().unwrap());
+
+    // Embed version metadata into the PE VERSIONINFO resource.
+    let version = std::env::var("CARGO_PKG_VERSION")
+        .expect("CARGO_PKG_VERSION must be set by Cargo during build");
+    res.set("FileVersion", &version);
+    res.set("ProductVersion", &version);
+    res.set("ProductName", "Log Dashboard");
+    res.set(
+        "FileDescription",
+        "A minimalistic dashboard for analyzing logs",
+    );
+
     if let Err(e) = res.compile() {
         println!("cargo:warning=winres: could not embed icon into .exe: {e}");
     } else {
-        println!("cargo:warning=Embedded icon.ico into Windows binary");
+        println!("cargo:warning=Embedded icon.ico and version {version} into Windows binary");
     }
 }
