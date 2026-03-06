@@ -1,6 +1,8 @@
 pub mod filters;
 pub mod event_list;
 
+pub use iced::widget::text_editor;
+
 /// Minimum height of the event detail panel in pixels.
 pub const DETAIL_HEIGHT_MIN: f32 = 80.0;
 /// Maximum height of the event detail panel in pixels.
@@ -26,6 +28,7 @@ pub enum Message {
     ToggleDarkMode,
     DetailResized(f32),
     SidebarResized(f32),
+    TextEditorAction(text_editor::Action),
 }
 
 /// UI state for the dashboard
@@ -36,6 +39,7 @@ pub struct DashboardState {
     pub(crate) dark_mode: bool,
     pub(crate) detail_height: f32,
     pub(crate) sidebar_width: f32,
+    pub(crate) detail_content: text_editor::Content,
 }
 
 impl DashboardState {
@@ -47,6 +51,7 @@ impl DashboardState {
             dark_mode: false,
             detail_height: 220.0,
             sidebar_width: SIDEBAR_WIDTH_DEFAULT,
+            detail_content: text_editor::Content::new(),
         }
     }
 
@@ -104,6 +109,12 @@ impl DashboardState {
             }
             Message::SidebarResized(new_w) => {
                 self.sidebar_width = new_w.clamp(SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX);
+            }
+            Message::TextEditorAction(action) => {
+                // Allow cursor movement, selection, and scrolling but not edits.
+                if !action.is_edit() {
+                    self.detail_content.perform(action);
+                }
             }
             Message::EventSelected(event_id) => {
                 // Toggle: clicking the already-selected event deselects it.

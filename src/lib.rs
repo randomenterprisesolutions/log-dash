@@ -72,6 +72,14 @@ impl Sandbox for LogDashboard {
                     self.load_files(paths);
                 }
             }
+            ui::Message::EventSelected(event_id) => {
+                self.ui_state.update(ui::Message::EventSelected(event_id));
+                self.sync_detail_content();
+            }
+            ui::Message::EventDeselected => {
+                self.ui_state.update(ui::Message::EventDeselected);
+                self.ui_state.detail_content = iced::widget::text_editor::Content::new();
+            }
             // All other messages are pure UI state — delegate to DashboardState.
             msg => self.ui_state.update(msg),
         }
@@ -127,6 +135,7 @@ impl LogDashboard {
         self.ui_state.active_filters = crate::engine::filters::FilterCriteria::new();
         self.ui_state.selected_event = None;
         self.ui_state.error_message = None;
+        self.ui_state.detail_content = iced::widget::text_editor::Content::new();
 
         for file_path in files {
             if file_path.is_dir() {
@@ -166,6 +175,26 @@ impl LogDashboard {
                         self.ui_state.error_message = Some(error_msg);
                     }
                 }
+            }
+        }
+    }
+
+    /// Synchronise `detail_content` with the currently selected event.
+    fn sync_detail_content(&mut self) {
+        match &self.ui_state.selected_event {
+            Some(selected_id) => {
+                let json_str = self
+                    .engine
+                    .events()
+                    .iter()
+                    .find(|e| &e.id == selected_id)
+                    .and_then(|e| serde_json::to_string_pretty(&e.raw).ok())
+                    .unwrap_or_else(|| "Unable to format JSON".to_string());
+                self.ui_state.detail_content =
+                    iced::widget::text_editor::Content::with_text(&json_str);
+            }
+            None => {
+                self.ui_state.detail_content = iced::widget::text_editor::Content::new();
             }
         }
     }
@@ -279,11 +308,11 @@ impl LogDashboard {
         );
 
         if let Some(selected_id) = &self.ui_state.selected_event {
-            if let Some(selected_event) = filtered_events.iter().find(|e| &e.id == selected_id) {
+            if filtered_events.iter().any(|e| &e.id == selected_id) {
                 let detail_view = ui::event_list::event_detail_panel(
-                    selected_event,
                     self.ui_state.dark_mode,
                     self.ui_state.detail_height,
+                    &self.ui_state.detail_content,
                 );
                 return column(vec![event_list.into(), detail_view.into()])
                     .height(Length::Fill)
