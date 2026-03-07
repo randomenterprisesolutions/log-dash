@@ -54,6 +54,14 @@ impl Sandbox for LogDashboard {
         "Log Dashboard".to_string()
     }
 
+    fn theme(&self) -> iced::Theme {
+        if self.ui_state.dark_mode {
+            iced::Theme::Dark
+        } else {
+            iced::Theme::Light
+        }
+    }
+
     fn update(&mut self, message: Self::Message) {
         match message {
             ui::Message::LoadFileRequested => {
